@@ -23,6 +23,8 @@ export async function GET(req: Request) {
           include: {
             classBatch: true,
             parents: { include: { parent: true } },
+            attendance: { orderBy: { date: "desc" }, take: 1 },
+            diaries: { orderBy: { date: "desc" }, take: 1 },
           },
         },
       },

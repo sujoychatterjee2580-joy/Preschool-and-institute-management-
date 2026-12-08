@@ -180,35 +180,55 @@ export default function DashboardPage() {
           </div>
 
           <div className="space-y-3">
-            {/* Action 1 */}
-            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
-              <div>
-                <div className="font-bold text-xs text-slate-900 flex items-center gap-2">
-                  <span>Aarav Chakraborty</span>
-                  <span className="text-[10px] bg-rose-100 text-rose-700 font-bold px-1.5 py-0.2 rounded">
-                    Overdue ₹2,200
-                  </span>
-                </div>
-                <p className="text-[11px] text-slate-500 mt-0.5">Absent for 4 days • Parent: Debabrata</p>
-              </div>
-              <button
-                onClick={() => handleQuickReminder("inv-aarav")}
-                className="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs shadow-sm transition"
-              >
-                {t.sendReminderBtn}
-              </button>
-            </div>
+            {(data?.urgentInvoices || []).length === 0 ? (
+              <p className="text-xs text-slate-400 py-4 text-center">All fees are collected!</p>
+            ) : (
+              (data?.urgentInvoices || []).map((inv: any) => {
+                const parent = inv.student?.parents?.[0]?.parent;
+                return (
+                  <div key={inv.id} className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+                    <div>
+                      <div className="font-bold text-xs text-slate-900 flex items-center gap-2">
+                        <span>{inv.student?.firstName} {inv.student?.lastName}</span>
+                        <span className={`text-[10px] font-bold px-1.5 py-0.2 rounded ${inv.status === "OVERDUE" ? "bg-rose-100 text-rose-700" : "bg-amber-100 text-amber-800"}`}>
+                          {inv.status} {formatCurrency(inv.netAmount, tenant.currency)}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-slate-500 mt-0.5">
+                        {inv.month} • Parent: {parent?.name || "Parent"}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <a
+                        href={`/pay/${inv.id}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold text-xs transition"
+                      >
+                        Pay Link
+                      </a>
+                      <button
+                        onClick={() => handleQuickReminder(inv.id)}
+                        className="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs shadow-sm transition"
+                      >
+                        {t.sendReminderBtn}
+                      </button>
+                    </div>
+                  </div>
+                );
+              })
+            )}
 
-            {/* Action 2 */}
+            {/* Admission Inquiry Action */}
             <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
               <div>
                 <div className="font-bold text-xs text-slate-900 flex items-center gap-2">
-                  <span>Aria Banerjee</span>
+                  <span>Admission Inquiries</span>
                   <span className="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-1.5 py-0.2 rounded">
-                    Demo Visit Booked
+                    {metrics.newInquiriesThisWeek || 0} Leads
                   </span>
                 </div>
-                <p className="text-[11px] text-slate-500 mt-0.5">Saturday 11:00 AM • Parent: Megha</p>
+                <p className="text-[11px] text-slate-500 mt-0.5">24/7 WhatsApp Bot & Demo Visits</p>
               </div>
               <Link
                 href="/admissions"
@@ -230,35 +250,17 @@ export default function DashboardPage() {
           </div>
 
           <div className="space-y-3">
-            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
-              <div className="flex items-center justify-between text-slate-600 font-medium">
-                <span>Sunita Sen (Kabir)</span>
-                <span className="text-[10px] text-emerald-600 font-bold">Delivered</span>
+            {(data?.recentLogs || []).map((log: any) => (
+              <div key={log.id} className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
+                <div className="flex items-center justify-between text-slate-600 font-medium">
+                  <span>{log.recipientName || log.recipientPhone}</span>
+                  <span className="text-[10px] text-emerald-600 font-bold">{log.status}</span>
+                </div>
+                <p className="text-slate-500 text-[11px] line-clamp-1">
+                  {log.messageBody}
+                </p>
               </div>
-              <p className="text-slate-500 text-[11px] line-clamp-1">
-                🌟 Kabir has arrived safely at Little Stars Academy at 08:58 AM.
-              </p>
-            </div>
-
-            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
-              <div className="flex items-center justify-between text-slate-600 font-medium">
-                <span>Megha Banerjee (Aria)</span>
-                <span className="text-[10px] text-emerald-600 font-bold">Replied</span>
-              </div>
-              <p className="text-slate-500 text-[11px] line-clamp-1">
-                AI Bot scheduled school visit for Saturday 11 AM.
-              </p>
-            </div>
-
-            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
-              <div className="flex items-center justify-between text-slate-600 font-medium">
-                <span>Sunita Sen (Kabir)</span>
-                <span className="text-[10px] text-emerald-600 font-bold">Sent</span>
-              </div>
-              <p className="text-slate-500 text-[11px] line-clamp-1">
-                🎒 Kabir's Day: Playful mood, finished lunch 100%, 45m nap.
-              </p>
-            </div>
+            ))}
           </div>
         </div>
       </div>

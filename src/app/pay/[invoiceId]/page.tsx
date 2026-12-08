@@ -380,7 +380,7 @@ export default function ClientPaymentPage() {
       )}
 
       {/* CHILD's RECENT UPDATES (Attendance & Diary - Only if school enabled) */}
-      {student && (
+      {student && (tenant?.portalShowAttendance || tenant?.portalShowDiary) && (
         <div className="bg-white rounded-3xl p-5 shadow-sm border border-slate-200/80 space-y-3">
           <h4 className="font-bold text-xs text-slate-800 flex items-center gap-1.5">
             <Heart className="w-3.5 h-3.5 text-rose-500" />
@@ -389,20 +389,30 @@ export default function ClientPaymentPage() {
 
           <div className="space-y-2">
             {/* Attendance Status */}
-            <div className="p-3 bg-slate-50 rounded-xl text-xs flex items-center justify-between">
-              <span className="text-slate-600">Today's Attendance:</span>
-              <span className="font-bold text-emerald-600 flex items-center gap-1">
-                <CheckCircle2 className="w-3 h-3" /> Arrived Safely (08:58 AM)
-              </span>
-            </div>
+            {tenant?.portalShowAttendance && (
+              <div className="p-3 bg-slate-50 rounded-xl text-xs flex items-center justify-between">
+                <span className="text-slate-600">Latest Attendance:</span>
+                {student.attendance?.[0]?.status === "ABSENT" ? (
+                  <span className="font-bold text-rose-600">Absent</span>
+                ) : (
+                  <span className="font-bold text-emerald-600 flex items-center gap-1">
+                    <CheckCircle2 className="w-3 h-3" /> Arrived Safely ({student.attendance?.[0]?.checkInTime || "08:58 AM"})
+                  </span>
+                )}
+              </div>
+            )}
 
             {/* Today's Diary Note */}
-            <div className="p-3 bg-indigo-50/50 rounded-xl text-xs space-y-1">
-              <span className="font-semibold text-indigo-900">Today's Activities:</span>
-              <p className="text-[11px] text-slate-600 leading-relaxed">
-                {student.firstName} was in a super playful mood, thoroughly enjoyed lunch, and completed a 45-min cozy nap!
-              </p>
-            </div>
+            {tenant?.portalShowDiary && (
+              <div className="p-3 bg-indigo-50/50 rounded-xl text-xs space-y-1">
+                <span className="font-semibold text-indigo-900">Recent Activities:</span>
+                <p className="text-[11px] text-slate-600 leading-relaxed whitespace-pre-line">
+                  {student.diaries?.[0]?.activities
+                    ? `${student.firstName} participated in ${student.diaries[0].activities} (Mood: ${student.diaries[0].mood}, Nap: ${student.diaries[0].napMinutes} mins).`
+                    : `${student.firstName} was in a playful mood and enjoyed today's activities.`}
+                </p>
+              </div>
+            )}
           </div>
         </div>
       )}

@@ -9,7 +9,7 @@ import {
   Clock,
   QrCode,
   AlertCircle,
-  Download,
+  ExternalLink,
 } from "lucide-react";
 import { formatCurrency, formatDate } from "@/lib/utils";
 
@@ -262,6 +262,17 @@ export default function FeesPage() {
                                 <QrCode className="w-4 h-4 text-slate-600" />
                               </button>
 
+                              <a
+                                href={`/pay/${inv.id}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition flex items-center gap-1"
+                                title="Open Parent Payment Portal"
+                              >
+                                <span>Pay Link</span>
+                                <ExternalLink className="w-3 h-3" />
+                              </a>
+
                               <button
                                 onClick={() => handleMarkAsPaid(inv.id)}
                                 className="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs transition shadow-sm"
@@ -270,9 +281,14 @@ export default function FeesPage() {
                               </button>
                             </>
                           ) : (
-                            <span className="text-[11px] text-slate-400 flex items-center gap-1">
-                              Receipt Sent <CheckCircle2 className="w-3 h-3 text-emerald-500" />
-                            </span>
+                            <a
+                              href={`/pay/${inv.id}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-[11px] text-emerald-600 hover:underline flex items-center gap-1 font-medium"
+                            >
+                              Receipt <ExternalLink className="w-3 h-3" />
+                            </a>
                           )}
                         </div>
                       </td>
